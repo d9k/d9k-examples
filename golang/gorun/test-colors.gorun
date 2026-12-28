@@ -1,0 +1,68 @@
+/// 2>/dev/null ; gorun "$0" "$@" ; exit $?
+
+// go.mod >>>
+// module example.com/testcolors
+//
+// go 1.18
+//
+// require github.com/jedib0t/go-pretty/v6 v6.7.8
+// <<< go.mod
+//
+// go.sum >>>
+// github.com/jedib0t/go-pretty/v6 v6.7.8 h1:BVYrDy5DPBA3Qn9ICT+PokP9cvCv1KaHv2i+Hc8sr5o=
+// github.com/jedib0t/go-pretty/v6 v6.7.8/go.mod h1:YwC5CE4fJ1HFUDeivSV1r//AmANFHyqczZk+U6BDALU=
+// github.com/mattn/go-runewidth v0.0.16 h1:E5ScNMtiwvlvB5paMFdw9p4kSQzbXFikJ5SQO6TULQc=
+// github.com/mattn/go-runewidth v0.0.16/go.mod h1:Jdepj2loyihRzMpdS35Xk/zdY8IAYHsh153qUoGf23w=
+// golang.org/x/text v0.22.0 h1:bofq7m3/HAFvbF51jz3Q9wLg3jkvSPuiZu/pD1XwgtM=
+// golang.org/x/text v0.22.0/go.mod h1:YRoo4H8PVmsu+E3Ou7cqLVH8oXWIHVoX0jqUWALQhfY=
+// github.com/rivo/uniseg v0.4.7 h1:WUdvkW8uEhrYfLC4ZzdpI2ztxP1I582+49Oc5Mq64VQ=
+// github.com/rivo/uniseg v0.4.7/go.mod h1:FN3SvrM+Zdj16jyLfmOkMNblXMcoc8DfTHruCPUcx88=
+// <<< go.sum
+//
+// go.env >>>
+// GOMODCACHE=/tmp/modcache
+// GOSUMDB=off
+// <<< go.env
+
+package main
+
+import (
+	"os"
+
+	"github.com/jedib0t/go-pretty/v6/table"
+	"github.com/jedib0t/go-pretty/v6/text"
+)
+
+func main() {
+	t := table.NewWriter()
+	t.SetOutputMirror(os.Stdout)
+
+	// standard boxed style with alternating black/gray rows (white text)
+	style := table.StyleLight
+	style.Color = table.ColorOptions{
+		Border:       text.Colors{text.FgHiBlack},
+		Header:       text.Colors{text.BgBlack, text.FgWhite, text.Bold},
+		Footer:       text.Colors{text.BgHiBlack, text.FgBlack},
+		Row:          text.Colors{text.BgHiBlack, text.FgBlack},
+		RowAlternate: text.Colors{text.BgBlack, text.FgWhite},
+		Separator:    text.Colors{text.FgHiBlack},
+	}
+	t.SetStyle(style)
+
+	t.AppendHeader(table.Row{"Color", "Hex", "Association"})
+	t.AppendRows([]table.Row{
+		{"Red", "#FF0000", "Passion, danger, energy"},
+		{"Orange", "#FFA500", "Creativity, warmth, enthusiasm"},
+		{"Yellow", "#FFFF00", "Joy, sunshine, optimism"},
+		{"Green", "#008000", "Nature, growth, harmony"},
+		{"Blue", "#0000FF", "Calm, trust, stability"},
+		{"Purple", "#800080", "Wisdom, mystery, creativity"},
+		{"Pink", "#FFC0CB", "Love, tenderness, compassion"},
+		{"Brown", "#A52A2A", "Earth, reliability, comfort"},
+		{"Black", "#000000", "Power, elegance, mystery"},
+		{"White", "#FFFFFF", "Purity, clarity, simplicity"},
+		{"Gray", "#808080", "Neutrality, balance, wisdom"},
+		{"Gold", "#FFD700", "Wealth, prosperity, prestige"},
+	})
+	t.Render()
+}
