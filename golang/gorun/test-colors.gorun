@@ -27,30 +27,42 @@
 package main
 
 import (
+	"fmt"
 	"os"
 
 	"github.com/jedib0t/go-pretty/v6/table"
 	"github.com/jedib0t/go-pretty/v6/text"
 )
 
+type colorCell struct {
+	bg text.Color
+	fg text.Color
+}
+
+// per-color cell style for the left column (bg = named color, fg = readable contrast)
+var cellDefs = map[string]colorCell{
+	"Red":    {text.Bg256Color(196), text.FgWhite}, // #FF0000
+	"Orange": {text.Bg256Color(214), text.FgBlack}, // #FFA500
+	"Yellow": {text.Bg256Color(226), text.FgBlack}, // #FFFF00
+	"Green":  {text.Bg256Color(28), text.FgWhite},  // #008000
+	"Blue":   {text.Bg256Color(21), text.FgWhite},  // #0000FF
+	"Purple": {text.Bg256Color(90), text.FgWhite},  // #800080
+	"Pink":   {text.Bg256Color(217), text.FgBlack}, // #FFC0CB
+	"Brown":  {text.Bg256Color(124), text.FgWhite}, // #A52A2A
+	"Black":  {text.BgBlack, text.FgWhite},         // #000000
+	"White":  {text.BgWhite, text.FgBlack},         // #FFFFFF
+	"Gray":   {text.Bg256Color(102), text.FgWhite}, // #808080
+	"Gold":   {text.Bg256Color(220), text.FgBlack}, // #FFD700
+}
+
+type colorRow struct {
+	name  string
+	hex   string
+	assoc string
+}
+
 func main() {
-	t := table.NewWriter()
-	t.SetOutputMirror(os.Stdout)
-
-	// standard boxed style with alternating black/gray rows (white text)
-	style := table.StyleLight
-	style.Color = table.ColorOptions{
-		Border:       text.Colors{text.FgHiBlack},
-		Header:       text.Colors{text.BgBlack, text.FgWhite, text.Bold},
-		Footer:       text.Colors{text.BgHiBlack, text.FgBlack},
-		Row:          text.Colors{text.BgHiBlack, text.FgBlack},
-		RowAlternate: text.Colors{text.BgBlack, text.FgWhite},
-		Separator:    text.Colors{text.FgHiBlack},
-	}
-	t.SetStyle(style)
-
-	t.AppendHeader(table.Row{"Color", "Hex", "Association"})
-	t.AppendRows([]table.Row{
+	rows := []colorRow{
 		{"Red", "#FF0000", "Passion, danger, energy"},
 		{"Orange", "#FFA500", "Creativity, warmth, enthusiasm"},
 		{"Yellow", "#FFFF00", "Joy, sunshine, optimism"},
@@ -63,6 +75,54 @@ func main() {
 		{"White", "#FFFFFF", "Purity, clarity, simplicity"},
 		{"Gray", "#808080", "Neutrality, balance, wisdom"},
 		{"Gold", "#FFD700", "Wealth, prosperity, prestige"},
-	})
+	}
+
+	maxName := 0
+	for _, r := range rows {
+		if len(r.name) > maxName {
+			maxName = len(r.name)
+		}
+	}
+	if len("Color") > maxName {
+		maxName = len("Color")
+	}
+
+	t := table.NewWriter()
+	t.SetOutputMirror(os.Stdout)
+
+	// standard boxed style with alternating black/gray rows (white text)
+	style := table.StyleLight
+	style.Color = table.ColorOptions{
+		Border:       text.Colors{text.FgHiBlack},
+		Header:       text.Colors{text.BgBlack, text.FgWhite, text.Bold},
+		Footer:       text.Colors{text.BgBlack, text.FgWhite},
+		Row:          text.Colors{text.BgHiBlack, text.FgWhite},
+		RowAlternate: text.Colors{text.BgBlack, text.FgWhite},
+		Separator:    text.Colors{text.FgHiBlack},
+	}
+	t.SetStyle(style)
+
+	// no per-cell coloring from the renderer: this column is pre-colored
+	t.SetColumnConfigs([]table.ColumnConfig{{
+		Number: 1,
+		Colors: text.Colors{},
+		Transformer: func(val interface{}) string {
+			name := fmt.Sprint(val)
+			def, ok := cellDefs[name]
+			if !ok {
+				return name
+			}
+			return text.Colors{def.fg, def.bg}.Sprint(fmt.Sprintf("%-*s", maxName, name))
+		},
+	}})
+
+	t.AppendHeader(table.Row{"Color", "Hex", "Association"})
+
+	tableRows := make([]table.Row, 0, len(rows))
+	for _, r := range rows {
+		tableRows = append(tableRows, table.Row{r.name, r.hex, r.assoc})
+	}
+	t.AppendRows(tableRows)
+
 	t.Render()
 }
