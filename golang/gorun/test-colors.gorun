@@ -1,4 +1,4 @@
-/// 2>/dev/null ; gorun "$0" "$@" ; exit $?
+#!/usr/bin/env gorun
 
 // go.mod >>>
 // module example.com/testcolors
@@ -7,7 +7,7 @@
 //
 // require github.com/jedib0t/go-pretty/v6 v6.7.8
 // <<< go.mod
-//
+
 // go.env >>>
 // GOSUMDB=off
 // GOFLAGS=-mod=mod
